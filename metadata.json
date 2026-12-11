@@ -1,0 +1,6 @@
+{
+  "name": "Ashen Blade",
+  "description": "High-intensity 60fps 2D martial arts fighting game with frame-tight combos, perfect parries, super arts, and dynamic ink-wash combat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
