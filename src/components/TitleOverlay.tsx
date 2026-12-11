@@ -64,7 +64,13 @@ export function TitleOverlay({
   const selectedP1 = FIGHTER_LIST.find((f) => f.id === p1Id) ?? FIGHTER_LIST[0];
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col justify-between pointer-events-none overflow-y-auto">
+    <div
+      className="absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto"
+      style={{
+        paddingLeft: 'max(0px, env(safe-area-inset-left))',
+        paddingRight: 'max(0px, env(safe-area-inset-right))',
+      }}
+    >
       {/* Measured left-to-right scrim preserving calm negative space while keeping live sparring visible */}
       <div
         className="fixed inset-0 pointer-events-none"
@@ -75,8 +81,8 @@ export function TitleOverlay({
       />
 
       {/* Top utility row: Career summary + Android PWA Install + Touch Pad + Sound */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-8 pt-3 sm:pt-5">
-        <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs tracking-wide text-[#f5efe6]/70 font-mono-num">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-8 pt-3 sm:pt-5 short:px-5 short:pt-2 short:pb-0">
+        <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs short:text-[11px] tracking-wide text-[#f5efe6]/70 font-mono-num">
           <span>Wins {stats.totalWins}</span>
           <span aria-hidden="true">·</span>
           <span>Best Streak {stats.bestStreak}</span>
@@ -84,21 +90,21 @@ export function TitleOverlay({
           <span>Top Combo {stats.highestCombo}</span>
           {stats.totalParries > 0 && (
             <>
-              <span className="hidden sm:inline" aria-hidden="true">
+              <span className="hidden sm:inline short:hidden" aria-hidden="true">
                 ·
               </span>
-              <span className="hidden sm:inline">Parries {stats.totalParries}</span>
+              <span className="hidden sm:inline short:hidden">Parries {stats.totalParries}</span>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2 pointer-events-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
           <PWAInstallButton compact />
 
           <button
             type="button"
             onClick={onToggleTouch}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-medium border rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#e63946] ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 short:py-1 short:px-2.5 text-xs short:text-[11px] font-medium border rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#e63946] ${
               touchEnabled
                 ? 'bg-[#e63946]/20 border-[#e63946]/60 text-white'
                 : 'bg-[#13151e]/85 border-[#f5efe6]/15 text-[#f5efe6]/75 hover:text-white'
@@ -112,7 +118,7 @@ export function TitleOverlay({
           <button
             type="button"
             onClick={onRequestFullscreen}
-            className="flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium text-[#f5efe6]/80 hover:text-white bg-[#13151e]/85 border border-[#f5efe6]/15 rounded transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-2 short:py-1 short:px-2 text-xs font-medium text-[#f5efe6]/80 hover:text-white bg-[#13151e]/85 border border-[#f5efe6]/15 rounded transition-colors cursor-pointer whitespace-nowrap shrink-0"
             aria-label="Enter fullscreen"
             title="Fullscreen"
           >
@@ -122,7 +128,7 @@ export function TitleOverlay({
           <button
             type="button"
             onClick={onToggleMute}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-medium text-[#f5efe6]/85 hover:text-white bg-[#13151e]/85 border border-[#f5efe6]/15 rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#e63946]"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 short:py-1 short:px-2.5 text-xs short:text-[11px] font-medium text-[#f5efe6]/85 hover:text-white bg-[#13151e]/85 border border-[#f5efe6]/15 rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#e63946]"
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
           >
             {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
@@ -131,14 +137,14 @@ export function TitleOverlay({
         </div>
       </div>
 
-      {/* Main Content Area: Responsive for both 1440px desktop and compact Android landscape */}
-      <div className="relative z-10 flex flex-1 items-center px-4 sm:px-8 lg:px-14 py-2 sm:py-4">
-        <div className="w-full max-w-[540px] flex flex-col gap-3 sm:gap-5 pointer-events-auto">
+      {/* Main Content Area: Fits 100% cleanly on both 1440px desktop and 360px-tall Android phone landscape */}
+      <div className="relative z-10 flex flex-1 items-center px-4 sm:px-8 lg:px-14 py-2 sm:py-4 short:px-5 short:py-1.5">
+        <div className="w-full max-w-[540px] short:max-w-[520px] flex flex-col gap-3 sm:gap-5 short:gap-1.5 pointer-events-auto">
           {/* Bespoke Inline SVG Title Lockup */}
           <div>
             <svg
               viewBox="0 0 560 108"
-              className="w-full max-w-[300px] sm:max-w-[460px] h-auto overflow-visible"
+              className="w-full max-w-[300px] sm:max-w-[460px] short:max-w-[220px] h-auto overflow-visible"
               role="img"
               aria-label="Ashen Blade"
             >
@@ -188,12 +194,12 @@ export function TitleOverlay({
           </div>
 
           {/* Match Mode & Difficulty Row */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
-            <div className="flex items-center p-1 bg-[#141620] border border-[#f5efe6]/12 rounded">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 short:gap-2">
+            <div className="flex items-center p-1 short:p-0.5 bg-[#141620] border border-[#f5efe6]/12 rounded">
               <button
                 type="button"
                 onClick={() => onModeChange('arcade')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 short:px-2.5 short:py-1 text-xs short:text-[11px] font-semibold rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   mode === 'arcade'
                     ? 'bg-[#e63946] text-white'
                     : 'text-[#f5efe6]/70 hover:text-white'
@@ -204,7 +210,7 @@ export function TitleOverlay({
               <button
                 type="button"
                 onClick={() => onModeChange('versus')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 short:px-2.5 short:py-1 text-xs short:text-[11px] font-semibold rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   mode === 'versus'
                     ? 'bg-[#e63946] text-white'
                     : 'text-[#f5efe6]/70 hover:text-white'
@@ -218,7 +224,7 @@ export function TitleOverlay({
                   onModeChange('lan');
                   onOpenLanLobby();
                 }}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 short:px-2.5 short:py-1 text-xs short:text-[11px] font-semibold rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   mode === 'lan'
                     ? 'bg-[#e63946] text-white'
                     : 'text-[#fbbf24] hover:text-white'
@@ -229,13 +235,13 @@ export function TitleOverlay({
             </div>
 
             {mode === 'arcade' && (
-              <div className="flex items-center p-1 bg-[#141620] border border-[#f5efe6]/12 rounded">
+              <div className="flex items-center p-1 short:p-0.5 bg-[#141620] border border-[#f5efe6]/12 rounded">
                 {(['normal', 'hard', 'brutal'] as Difficulty[]).map((d) => (
                   <button
                     key={d}
                     type="button"
                     onClick={() => onDifficultyChange(d)}
-                    className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold capitalize rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 sm:px-3 py-1.5 short:px-2 short:py-1 text-xs short:text-[11px] font-semibold capitalize rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       difficulty === d
                         ? 'bg-[#f5efe6] text-[#0d0e14]'
                         : 'text-[#f5efe6]/65 hover:text-white'
@@ -249,8 +255,8 @@ export function TitleOverlay({
           </div>
 
           {/* Fighter Selection */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between text-xs text-[#f5efe6]/70">
+          <div className="flex flex-col gap-2 short:gap-1">
+            <div className="flex items-baseline justify-between text-xs short:text-[11px] text-[#f5efe6]/70">
               <span className="font-semibold text-[#f5efe6]">
                 P1 · {selectedP1.name} ({selectedP1.archetype})
               </span>
@@ -262,7 +268,7 @@ export function TitleOverlay({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-3 gap-2 sm:gap-2.5 short:gap-2">
               {FIGHTER_LIST.map((f) => {
                 const isP1 = f.id === p1Id;
                 const isP2 = f.id === p2Id;
@@ -280,7 +286,7 @@ export function TitleOverlay({
                     <button
                       type="button"
                       onClick={() => onP1Change(f.id)}
-                      className="relative aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#e63946]"
+                      className="relative aspect-[16/10] sm:aspect-[4/3] short:aspect-auto short:h-[82px] w-full overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#e63946]"
                       aria-label={`Select ${f.name} for Player 1`}
                     >
                       <FighterPortrait
@@ -306,23 +312,23 @@ export function TitleOverlay({
                         )}
                       </div>
                       <div className="absolute bottom-1 left-2 right-1.5">
-                        <div className="font-display text-base sm:text-lg font-extrabold leading-none tracking-wide text-white">
+                        <div className="font-display text-base sm:text-lg short:text-base font-extrabold leading-none tracking-wide text-white">
                           {f.name}
                         </div>
-                        <div className="hidden sm:block text-[11px] text-[#f5efe6]/70 truncate">
+                        <div className="hidden sm:block short:hidden text-[11px] text-[#f5efe6]/70 truncate">
                           {f.title}
                         </div>
                       </div>
                     </button>
 
-                    <div className="flex items-center justify-between px-1.5 sm:px-2 py-1 bg-[#0e1017] border-t border-[#f5efe6]/8">
-                      <span className="text-[10px] sm:text-[11px] text-[#f5efe6]/55 truncate">
+                    <div className="flex items-center justify-between px-1.5 sm:px-2 py-1 short:py-0.5 bg-[#0e1017] border-t border-[#f5efe6]/8">
+                      <span className="text-[10px] sm:text-[11px] short:text-[10px] text-[#f5efe6]/55 truncate">
                         {f.specialName}
                       </span>
                       <button
                         type="button"
                         onClick={() => onP2Change(f.id)}
-                        className={`text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        className={`text-[10px] sm:text-[11px] short:text-[10px] font-semibold px-1.5 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           isP2
                             ? 'text-[#fbbf24]'
                             : 'text-[#f5efe6]/55 hover:text-[#f5efe6]'
@@ -342,8 +348,8 @@ export function TitleOverlay({
               })}
             </div>
 
-            {/* Selected P1 Compact Attribute Readout */}
-            <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-1 pt-0.5 text-xs text-[#f5efe6]/70">
+            {/* Selected P1 Compact Attribute Readout (hidden on short phone landscape to keep Start Fight visible) */}
+            <div className="hidden sm:flex short:hidden flex-wrap items-center gap-x-6 gap-y-1 pt-0.5 text-xs text-[#f5efe6]/70">
               <div className="flex items-center gap-2">
                 <span>Power</span>
                 <StatTicks value={selectedP1.stats.power} accent={selectedP1.palette.accent} />
@@ -360,22 +366,22 @@ export function TitleOverlay({
           </div>
 
           {/* Stage Selector + Primary Start CTA */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 short:gap-2 pt-0.5 short:pt-0">
             <button
               type="button"
               onClick={mode === 'lan' ? onOpenLanLobby : onStartFight}
-              className="px-7 sm:px-8 py-2.5 sm:py-3.5 bg-[#e63946] hover:bg-[#f24653] active:scale-[0.98] text-white font-display text-xl sm:text-2xl font-extrabold italic tracking-wider rounded transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_30px_rgba(230,57,70,0.35)] focus-visible:outline-2 focus-visible:outline-white"
+              className="px-7 sm:px-8 py-2.5 sm:py-3.5 short:px-6 short:py-1.5 bg-[#e63946] hover:bg-[#f24653] active:scale-[0.98] text-white font-display text-xl sm:text-2xl short:text-xl font-extrabold italic tracking-wider rounded transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_30px_rgba(230,57,70,0.35)] focus-visible:outline-2 focus-visible:outline-white"
             >
               {mode === 'lan' ? 'OPEN 1v1 LOBBY' : 'START FIGHT'}
             </button>
 
-            <div className="flex items-center p-1 bg-[#141620] border border-[#f5efe6]/12 rounded">
+            <div className="flex items-center p-1 short:p-0.5 bg-[#141620] border border-[#f5efe6]/12 rounded">
               {STAGE_LIST.map((stage) => (
                 <button
                   key={stage.id}
                   type="button"
                   onClick={() => onStageChange(stage.id)}
-                  className={`px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 sm:px-3 py-1.5 sm:py-2 short:px-2.5 short:py-1 text-xs short:text-[11px] font-medium rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     stageId === stage.id
                       ? 'bg-[#262938] text-white'
                       : 'text-[#f5efe6]/60 hover:text-white'
@@ -389,8 +395,8 @@ export function TitleOverlay({
         </div>
       </div>
 
-      {/* Single flat control-hint line at bottom edge */}
-      <div className="relative z-10 px-4 sm:px-8 pb-3 sm:pb-5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#f5efe6]/65">
+      {/* Single flat control-hint line at bottom edge (hidden on compact phone landscape height) */}
+      <div className="relative z-10 px-4 sm:px-8 pb-3 sm:pb-5 short:hidden flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#f5efe6]/65">
         <p className="truncate">
           {touchEnabled
             ? 'Left Stick Move/Jump · Parry Shield Tap · Light/Heavy Combos · Special · Dash · Super Art at 100%'

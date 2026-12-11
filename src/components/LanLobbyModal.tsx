@@ -106,19 +106,19 @@ export function LanLobbyModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#090a0e]/88 p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-40 flex items-center short:items-start justify-center bg-[#090a0e]/88 p-3 sm:p-6 short:p-2 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="1v1 Wi-Fi LAN Duel"
     >
-      <div className="w-full max-w-[680px] bg-[#13151e] border border-[#f5efe6]/20 rounded-md overflow-hidden shadow-2xl my-auto">
+      <div className="w-full max-w-[680px] max-h-[94dvh] overflow-y-auto bg-[#13151e] border border-[#f5efe6]/20 rounded-md shadow-2xl my-auto">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 bg-[#0f1119] border-b border-[#f5efe6]/10">
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 short:px-4 short:py-2 bg-[#0f1119] border-b border-[#f5efe6]/10">
           <div className="flex items-center gap-2.5 min-w-0">
             <Radio
               className={`w-4 h-4 shrink-0 ${connected ? 'text-[#22c55e]' : 'text-[#f59e0b]'}`}
             />
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold italic tracking-wider text-white truncate">
+            <h2 className="font-display text-2xl sm:text-3xl short:text-xl font-extrabold italic tracking-wider text-white truncate">
               1v1 WI-FI / LAN DUEL
             </h2>
             {pingMs !== null && (
@@ -157,7 +157,7 @@ export function LanLobbyModal({
           </div>
         </div>
 
-        <div className="p-5 flex flex-col gap-4">
+        <div className="p-5 short:p-3 flex flex-col gap-4 short:gap-2.5">
           {showServerBar && !room && !nativeLanAvailable && (
             <form
               onSubmit={(e) => {
@@ -196,9 +196,9 @@ export function LanLobbyModal({
           {!room ? (
             nativeLanAvailable ? (
               /* ANDROID APK PURE PHONE-TO-PHONE WI-FI LAN VIEW (ZERO LAPTOP) */
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 short:gap-2.5">
                 {/* Phone 1: Host directly on this Android device */}
-                <div className="flex flex-col justify-between gap-4 p-4 bg-[#0f1119] border border-[#f5efe6]/12 rounded">
+                <div className="flex flex-col justify-between gap-4 short:gap-2.5 p-4 short:p-3 bg-[#0f1119] border border-[#f5efe6]/12 rounded">
                   <div>
                     <div className="flex items-center gap-2 text-[#fbbf24] text-xs font-semibold">
                       <Smartphone className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export function LanLobbyModal({
                 </div>
 
                 {/* Phone 2: Auto-discover nearby hosting phones or join by Wi-Fi IP */}
-                <div className="flex flex-col justify-between gap-3 p-4 bg-[#0f1119] border border-[#f5efe6]/12 rounded">
+                <div className="flex flex-col justify-between gap-3 short:gap-2 p-4 short:p-3 bg-[#0f1119] border border-[#f5efe6]/12 rounded">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-display text-xl font-extrabold tracking-wide text-white">
@@ -373,9 +373,9 @@ export function LanLobbyModal({
             )
           ) : (
             /* ACTIVE ROOM LOBBY */
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 short:gap-2.5">
               {/* Room Code & Host IP Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0f1119] border border-[#fbbf24]/30 rounded">
+              <div className="flex flex-wrap items-center justify-between gap-3 short:gap-2 px-4 py-3 short:px-3 short:py-2 bg-[#0f1119] border border-[#fbbf24]/30 rounded">
                 <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                   {hostedLanInfo && (
                     <div className="flex items-baseline gap-2">

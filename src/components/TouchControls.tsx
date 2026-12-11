@@ -408,7 +408,7 @@ export function TouchControls({
       }}
     >
       {/* LEFT THUMB ZONE: Octagonal-Gate Arcade Fightstick + Dedicated Parry Trigger */}
-      <div className="absolute left-3 sm:left-5 bottom-3 sm:bottom-5 w-[210px] h-[160px] pointer-events-none">
+      <div className="absolute left-3 sm:left-5 bottom-3 sm:bottom-5 short:left-3 short:bottom-2 short:scale-[0.86] short:origin-bottom-left w-[210px] h-[160px] pointer-events-none">
         <div
           ref={stickRef}
           onPointerDown={handleStickDown}
@@ -526,7 +526,7 @@ export function TouchControls({
       </div>
 
       {/* RIGHT THUMB ZONE: Sculpted Radial Arcade Combat Cluster */}
-      <div className="absolute right-3 sm:right-5 bottom-3 sm:bottom-5 w-[212px] h-[196px] pointer-events-none">
+      <div className="absolute right-3 sm:right-5 bottom-3 sm:bottom-5 short:right-3 short:bottom-2 short:scale-[0.86] short:origin-bottom-right w-[212px] h-[196px] pointer-events-none">
         {rightButtons.map((btn) => (
           <ArcadeActionButton
             key={btn.action}

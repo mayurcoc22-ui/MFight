@@ -43,7 +43,7 @@ function HealthCluster({
     <div className={`flex items-start gap-2 sm:gap-3 flex-1 min-w-0 ${isRight ? 'flex-row-reverse' : ''}`}>
       {/* Fighter Portrait Frame */}
       <div
-        className="relative w-11 h-11 sm:w-16 sm:h-16 shrink-0 border-2 bg-[#12141c] overflow-hidden"
+        className="relative w-11 h-11 sm:w-16 sm:h-16 short:w-10 short:h-10 shrink-0 border-2 bg-[#12141c] overflow-hidden"
         style={{ borderColor: superReady ? '#fbbf24' : fighter.accent }}
       >
         <FighterPortrait
@@ -76,7 +76,7 @@ function HealthCluster({
         </div>
 
         {/* Crisp Beveled Health Bar */}
-        <div className="relative w-full h-3.5 sm:h-5 bg-[#0e1017]/90 border border-[#f5efe6]/25 overflow-hidden">
+        <div className="relative w-full h-3.5 sm:h-5 short:h-3 bg-[#0e1017]/90 border border-[#f5efe6]/25 overflow-hidden">
           <div
             className={`absolute top-0 bottom-0 transition-[width] duration-75 ${
               isRight ? 'right-0' : 'left-0'
@@ -223,14 +223,14 @@ export function FightHud({
 
   return (
     <div
-      className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5"
+      className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5 short:p-2"
       style={{
         paddingLeft: 'max(12px, env(safe-area-inset-left))',
         paddingRight: 'max(12px, env(safe-area-inset-right))',
       }}
     >
       {/* TOP PERIMETER CLUSTER */}
-      <div className="w-full max-w-[1360px] mx-auto flex items-start gap-2.5 sm:gap-5">
+      <div className="w-full max-w-[1360px] mx-auto flex items-start gap-2.5 sm:gap-5 short:gap-2.5">
         <HealthCluster
           fighter={p1}
           align="left"
@@ -240,9 +240,9 @@ export function FightHud({
 
         {/* Center Clock + Round Number + Compact Utility Triggers */}
         <div className="flex flex-col items-center shrink-0">
-          <div className="px-3 sm:px-4 py-0.5 sm:py-1 bg-[#11131b]/95 border border-[#f5efe6]/20 min-w-[58px] sm:min-w-[74px] text-center">
+          <div className="px-3 sm:px-4 py-0.5 sm:py-1 short:px-2.5 short:py-0.5 bg-[#11131b]/95 border border-[#f5efe6]/20 min-w-[58px] sm:min-w-[74px] short:min-w-[52px] text-center">
             <div
-              className={`font-display font-mono-num text-2xl sm:text-4xl font-extrabold leading-none ${
+              className={`font-display font-mono-num text-2xl sm:text-4xl short:text-2xl font-extrabold leading-none ${
                 hud.timer <= 15 ? 'text-[#ef4444]' : 'text-[#f5efe6]'
               }`}
             >

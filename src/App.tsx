@@ -422,7 +422,7 @@ export default function App() {
   const hasVotedRematch = Boolean(netRoom && netSlot !== null && netRoom.players[netSlot].rematchVote);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#090a0e]">
+    <main className="relative w-dvw h-dvh overflow-hidden bg-[#090a0e]">
       {/* Isolated full-viewport 60fps Canvas stage */}
       <canvas
         ref={canvasRef}
