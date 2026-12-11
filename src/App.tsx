@@ -6,6 +6,14 @@ import { MatchOverModal, PauseModal } from './components/PauseAndEndModals';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { TitleOverlay } from './components/TitleOverlay';
 import { TouchControls } from './components/TouchControls';
+import {
+  hasNativeAndroidLan,
+  scanNearbyPhoneHosts,
+  startPhoneLanHost,
+  stopPhoneLanHost,
+  type DiscoveredLanHost,
+  type HostedLanInfo,
+} from './game/androidLan';
 import { soundEngine } from './game/audio';
 import { FightingEngine } from './game/engine';
 import { DuelNetClient, loadSavedServerAddress, type NetRoomState } from './game/net';
@@ -54,6 +62,10 @@ export default function App() {
   const [netSlot, setNetSlot] = useState<0 | 1 | null>(null);
   const [netError, setNetError] = useState<string | null>(null);
   const [serverAddress, setServerAddress] = useState<string>(() => loadSavedServerAddress());
+  const [nativeLanAvailable] = useState<boolean>(() => hasNativeAndroidLan());
+  const [hostedLanInfo, setHostedLanInfo] = useState<HostedLanInfo | null>(null);
+  const [discoveredHosts, setDiscoveredHosts] = useState<DiscoveredLanHost[]>([]);
+  const [scanningHosts, setScanningHosts] = useState(false);
 
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [matchSummary, setMatchSummary] = useState<MatchSummary | null>(null);
@@ -255,8 +267,44 @@ export default function App() {
     soundEngine.playUiClick();
     setNetError(null);
     setShowLanLobby(true);
-    netRef.current?.connect();
+    if (!nativeLanAvailable) {
+      netRef.current?.connect();
+    }
+  }, [nativeLanAvailable]);
+
+  const handleScanHosts = useCallback(async () => {
+    if (!nativeLanAvailable) return;
+    setScanningHosts(true);
+    const hosts = await scanNearbyPhoneHosts();
+    setDiscoveredHosts(hosts);
+    setScanningHosts(false);
+  }, [nativeLanAvailable]);
+
+  const handleHostOnPhone = useCallback(async (fId: FighterId, stId: StageId) => {
+    soundEngine.unlock();
+    soundEngine.playUiClick();
+    setNetError(null);
+    try {
+      const info = await startPhoneLanHost();
+      setHostedLanInfo(info);
+      netRef.current?.connectToDirectUrl(`ws://127.0.0.1:${info.port}/ws/duel`);
+      netRef.current?.createRoom(fId, stId);
+    } catch (err) {
+      setNetError(err instanceof Error ? err.message : 'Could not start Wi-Fi host on this phone.');
+    }
   }, []);
+
+  const handleJoinPhoneHost = useCallback(
+    (hostIp: string, port: number, roomCode: string, fId: FighterId) => {
+      soundEngine.unlock();
+      soundEngine.playUiClick();
+      setNetError(null);
+      setHostedLanInfo(null);
+      netRef.current?.connectToDirectUrl(`ws://${hostIp}:${port}/ws/duel`);
+      netRef.current?.joinRoom(roomCode || 'AUTO', fId);
+    },
+    []
+  );
 
   const handleStartFight = useCallback(() => {
     if (modeRef.current === 'lan') {
@@ -436,6 +484,10 @@ export default function App() {
           defaultFighterId={p1Id}
           defaultStageId={stageId}
           serverAddress={serverAddress}
+          nativeLanAvailable={nativeLanAvailable}
+          hostedLanInfo={hostedLanInfo}
+          discoveredHosts={discoveredHosts}
+          scanningHosts={scanningHosts}
           error={netError}
           onChangeServerAddress={(addr) => {
             soundEngine.playUiClick();
@@ -443,6 +495,9 @@ export default function App() {
             setServerAddress(addr.trim());
             netRef.current?.setServerAddress(addr);
           }}
+          onHostOnPhone={handleHostOnPhone}
+          onScanHosts={handleScanHosts}
+          onJoinPhoneHost={handleJoinPhoneHost}
           onCreateRoom={(fId, stId) => {
             soundEngine.unlock();
             soundEngine.playUiClick();
@@ -471,6 +526,10 @@ export default function App() {
           onLeaveRoom={() => {
             soundEngine.playUiClick();
             netRef.current?.leaveRoom();
+            if (hostedLanInfo) {
+              void stopPhoneLanHost();
+              setHostedLanInfo(null);
+            }
             setNetRoom(null);
             setNetSlot(null);
             setNetError(null);

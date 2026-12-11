@@ -140,7 +140,7 @@ export function saveServerAddress(value: string): void {
   }
 }
 
-export function resolveDuelWsUrl(customServer?: string): string | null {
+export function resolveDuelWsUrl(customServer?: string, defaultLocalPort = 3847): string | null {
   const raw = (customServer ?? '').trim();
   if (!raw) {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -152,7 +152,7 @@ export function resolveDuelWsUrl(customServer?: string): string | null {
     const isLikelyIpOrLocal =
       /^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(\/.*)?$/i.test(candidate);
     if (isLikelyIpOrLocal && !candidate.includes(':')) {
-      candidate = `http://${candidate}:3000`;
+      candidate = `http://${candidate}:${defaultLocalPort}`;
     } else {
       candidate = `${isLikelyIpOrLocal ? 'http' : 'https'}://${candidate}`;
     }
@@ -192,11 +192,19 @@ export class DuelNetClient {
     return this.serverAddress;
   }
 
-  public setServerAddress(address: string): void {
+  public setServerAddress(address: string, autoConnect = true): void {
     const next = address.trim();
     this.serverAddress = next;
     saveServerAddress(next);
     this.disconnect();
+    if (autoConnect) {
+      this.connect();
+    }
+  }
+
+  public connectToDirectUrl(wsUrl: string): void {
+    this.disconnect();
+    this.serverAddress = wsUrl;
     this.connect();
   }
 
@@ -206,15 +214,12 @@ export class DuelNetClient {
     }
     if (isLocalApkRuntime() && !this.serverAddress) {
       this.callbacks.onStatusChange(false);
-      this.callbacks.onError(
-        'Enter your Wi-Fi host IP (e.g. 192.168.1.5:3000) or online server URL above to play 1v1.'
-      );
       return;
     }
     const url = resolveDuelWsUrl(this.serverAddress);
     if (!url) {
       this.callbacks.onStatusChange(false);
-      this.callbacks.onError('Invalid server address. Use an IP like 192.168.1.5:3000 or an HTTPS URL.');
+      this.callbacks.onError('Invalid Wi-Fi host IP. Enter the IP shown on Phone 1 (e.g. 192.168.1.5).');
       return;
     }
     let ws: WebSocket;
@@ -228,6 +233,7 @@ export class DuelNetClient {
     this.ws = ws;
 
     ws.onopen = () => {
+      if (this.ws !== ws) return;
       this.callbacks.onStatusChange(true);
       while (this.pendingActions.length > 0) {
         const next = this.pendingActions.shift();
@@ -237,6 +243,7 @@ export class DuelNetClient {
     };
 
     ws.onmessage = (event) => {
+      if (this.ws !== ws) return;
       try {
         const msg = JSON.parse(String(event.data));
         if (!msg || typeof msg !== 'object') return;
@@ -289,26 +296,35 @@ export class DuelNetClient {
     };
 
     ws.onclose = () => {
+      if (this.ws !== ws) return;
       this.stopPingLoop();
       this.callbacks.onStatusChange(false);
     };
 
     ws.onerror = () => {
-      this.callbacks.onError('Could not connect to 1v1 duel server.');
+      if (this.ws !== ws) return;
+      this.callbacks.onError('Could not connect to the 1v1 Wi-Fi host.');
     };
   }
 
   public disconnect(): void {
     this.stopPingLoop();
     this.pendingActions = [];
-    if (this.ws) {
+    const oldWs = this.ws;
+    this.ws = null;
+    if (oldWs) {
+      oldWs.onopen = null;
+      oldWs.onmessage = null;
+      oldWs.onclose = null;
+      oldWs.onerror = null;
       try {
-        this.sendRaw({ type: 'leave_room' });
-        this.ws.close();
+        if (oldWs.readyState === WebSocket.OPEN) {
+          oldWs.send(JSON.stringify({ type: 'leave_room' }));
+        }
+        oldWs.close();
       } catch {
         // Ignore close errors
       }
-      this.ws = null;
     }
     this.callbacks.onStatusChange(false);
   }
