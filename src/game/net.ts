@@ -109,23 +109,122 @@ export interface DuelNetCallbacks {
   onError: (message: string) => void;
 }
 
+const SERVER_STORAGE_KEY = 'ashen_blade_lan_server';
+
+export function isLocalApkRuntime(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.protocol === 'capacitor:' ||
+    (window.location.hostname === 'localhost' && window.location.port === '')
+  );
+}
+
+export function loadSavedServerAddress(): string {
+  try {
+    return window.localStorage.getItem(SERVER_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveServerAddress(value: string): void {
+  try {
+    const trimmed = value.trim();
+    if (trimmed) {
+      window.localStorage.setItem(SERVER_STORAGE_KEY, trimmed);
+    } else {
+      window.localStorage.removeItem(SERVER_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+export function resolveDuelWsUrl(customServer?: string): string | null {
+  const raw = (customServer ?? '').trim();
+  if (!raw) {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${protocol}//${window.location.host}/ws/duel`;
+  }
+
+  let candidate = raw;
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(candidate)) {
+    const isLikelyIpOrLocal =
+      /^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(\/.*)?$/i.test(candidate);
+    if (isLikelyIpOrLocal && !candidate.includes(':')) {
+      candidate = `http://${candidate}:3000`;
+    } else {
+      candidate = `${isLikelyIpOrLocal ? 'http' : 'https'}://${candidate}`;
+    }
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (
+      parsed.protocol !== 'http:' &&
+      parsed.protocol !== 'https:' &&
+      parsed.protocol !== 'ws:' &&
+      parsed.protocol !== 'wss:'
+    ) {
+      return null;
+    }
+    const wsProtocol =
+      parsed.protocol === 'https:' || parsed.protocol === 'wss:' ? 'wss:' : 'ws:';
+    return `${wsProtocol}//${parsed.host}/ws/duel`;
+  } catch {
+    return null;
+  }
+}
+
 export class DuelNetClient {
   private ws: WebSocket | null = null;
   private callbacks: DuelNetCallbacks;
   private pingInterval: number | null = null;
   private pendingActions: unknown[] = [];
+  private serverAddress: string;
 
   constructor(callbacks: DuelNetCallbacks) {
     this.callbacks = callbacks;
+    this.serverAddress = loadSavedServerAddress();
+  }
+
+  public getServerAddress(): string {
+    return this.serverAddress;
+  }
+
+  public setServerAddress(address: string): void {
+    const next = address.trim();
+    this.serverAddress = next;
+    saveServerAddress(next);
+    this.disconnect();
+    this.connect();
   }
 
   public connect(): void {
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
       return;
     }
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const url = `${protocol}//${window.location.host}/ws/duel`;
-    const ws = new WebSocket(url);
+    if (isLocalApkRuntime() && !this.serverAddress) {
+      this.callbacks.onStatusChange(false);
+      this.callbacks.onError(
+        'Enter your Wi-Fi host IP (e.g. 192.168.1.5:3000) or online server URL above to play 1v1.'
+      );
+      return;
+    }
+    const url = resolveDuelWsUrl(this.serverAddress);
+    if (!url) {
+      this.callbacks.onStatusChange(false);
+      this.callbacks.onError('Invalid server address. Use an IP like 192.168.1.5:3000 or an HTTPS URL.');
+      return;
+    }
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(url);
+    } catch {
+      this.callbacks.onStatusChange(false);
+      this.callbacks.onError('Could not open connection to the 1v1 duel server.');
+      return;
+    }
     this.ws = ws;
 
     ws.onopen = () => {

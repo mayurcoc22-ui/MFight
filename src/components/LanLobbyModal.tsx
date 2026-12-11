@@ -1,6 +1,6 @@
-import { Check, Copy, Link2, Radio, Users, X } from 'lucide-react';
+import { Check, Copy, Link2, Radio, Server, Users, X } from 'lucide-react';
 import { useState } from 'react';
-import type { NetRoomState } from '../game/net';
+import { isLocalApkRuntime, type NetRoomState } from '../game/net';
 import { FIGHTER_LIST, FIGHTER_ROSTER, STAGE_LIST } from '../game/roster';
 import type { FighterId, StageId } from '../game/types';
 import { FighterPortrait } from './FighterPortrait';
@@ -12,7 +12,9 @@ interface LanLobbyModalProps {
   mySlot: 0 | 1 | null;
   defaultFighterId: FighterId;
   defaultStageId: StageId;
+  serverAddress: string;
   error: string | null;
+  onChangeServerAddress: (address: string) => void;
   onCreateRoom: (fighterId: FighterId, stageId: StageId) => void;
   onJoinRoom: (code: string, fighterId: FighterId) => void;
   onSelectFighter: (fighterId: FighterId) => void;
@@ -29,7 +31,9 @@ export function LanLobbyModal({
   mySlot,
   defaultFighterId,
   defaultStageId,
+  serverAddress,
   error,
+  onChangeServerAddress,
   onCreateRoom,
   onJoinRoom,
   onSelectFighter,
@@ -40,6 +44,8 @@ export function LanLobbyModal({
 }: LanLobbyModalProps) {
   const [joinCode, setJoinCode] = useState('');
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
+  const [showServerBar, setShowServerBar] = useState(() => isLocalApkRuntime() || Boolean(serverAddress));
+  const [serverDraft, setServerDraft] = useState(serverAddress);
 
   const copyText = async (text: string, kind: 'code' | 'link') => {
     try {
@@ -83,20 +89,66 @@ export function LanLobbyModal({
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              onLeaveRoom();
-              onClose();
-            }}
-            className="p-1.5 text-[#f5efe6]/70 hover:text-white rounded cursor-pointer"
-            aria-label="Close multiplayer lobby"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!room && (
+              <button
+                type="button"
+                onClick={() => setShowServerBar((prev) => !prev)}
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border cursor-pointer transition-colors ${
+                  showServerBar
+                    ? 'bg-[#1f2333] border-[#fbbf24]/50 text-[#fbbf24]'
+                    : 'bg-[#151822] border-[#f5efe6]/15 text-[#f5efe6]/70 hover:text-white'
+                }`}
+                title="Configure LAN or custom 1v1 server"
+              >
+                <Server className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">LAN Server</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                onLeaveRoom();
+                onClose();
+              }}
+              className="p-1.5 text-[#f5efe6]/70 hover:text-white rounded cursor-pointer"
+              aria-label="Close multiplayer lobby"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="p-5 flex flex-col gap-4">
+          {showServerBar && !room && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onChangeServerAddress(serverDraft);
+              }}
+              className="flex flex-col sm:flex-row sm:items-center gap-2 px-3.5 py-2.5 bg-[#0f1119] border border-[#f5efe6]/14 rounded"
+            >
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] font-semibold text-[#f5efe6]/75">
+                  LAN / Room Server Address
+                </div>
+                <input
+                  type="text"
+                  value={serverDraft}
+                  onChange={(e) => setServerDraft(e.target.value)}
+                  placeholder="Default (current site) or e.g. 192.168.1.5:3000"
+                  className="mt-1 w-full px-2.5 py-1.5 bg-[#171924] border border-[#f5efe6]/18 focus:border-[#fbbf24] rounded text-xs text-white outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-3.5 py-2 bg-[#262a3a] hover:bg-[#32384d] text-white text-xs font-semibold rounded cursor-pointer whitespace-nowrap sm:self-end"
+              >
+                Connect
+              </button>
+            </form>
+          )}
+
           {error && (
             <div className="px-3.5 py-2 bg-[#e63946]/15 border border-[#e63946]/45 rounded text-xs font-medium text-[#fecdd3]">
               {error}

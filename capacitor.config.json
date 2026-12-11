@@ -1,0 +1,13 @@
+{
+  "appId": "com.ashenblade.game",
+  "appName": "Ashen Blade",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#090a0e"
+  }
+}

@@ -8,7 +8,7 @@ import { TitleOverlay } from './components/TitleOverlay';
 import { TouchControls } from './components/TouchControls';
 import { soundEngine } from './game/audio';
 import { FightingEngine } from './game/engine';
-import { DuelNetClient, type NetRoomState } from './game/net';
+import { DuelNetClient, loadSavedServerAddress, type NetRoomState } from './game/net';
 import { loadCareerStats, recordMatchResult } from './game/storage';
 import type {
   AppScreen,
@@ -53,6 +53,7 @@ export default function App() {
   const [netRoom, setNetRoom] = useState<NetRoomState | null>(null);
   const [netSlot, setNetSlot] = useState<0 | 1 | null>(null);
   const [netError, setNetError] = useState<string | null>(null);
+  const [serverAddress, setServerAddress] = useState<string>(() => loadSavedServerAddress());
 
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [matchSummary, setMatchSummary] = useState<MatchSummary | null>(null);
@@ -434,7 +435,14 @@ export default function App() {
           mySlot={netSlot}
           defaultFighterId={p1Id}
           defaultStageId={stageId}
+          serverAddress={serverAddress}
           error={netError}
+          onChangeServerAddress={(addr) => {
+            soundEngine.playUiClick();
+            setNetError(null);
+            setServerAddress(addr.trim());
+            netRef.current?.setServerAddress(addr);
+          }}
           onCreateRoom={(fId, stId) => {
             soundEngine.unlock();
             soundEngine.playUiClick();
